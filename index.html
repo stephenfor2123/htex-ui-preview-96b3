@@ -275,6 +275,7 @@
   .msa-head{display:flex;align-items:center;justify-content:space-between;gap:3px;}
   .msa-head b{font-size:5.2px;font-weight:600;color:#111;line-height:1.2;}
   .msa-status{font:4.6px/1 var(--mono);color:#92400e;background:#fef3c7;border-radius:999px;padding:2px 3px;white-space:nowrap;}
+  .msa-status.run{color:#065f46;background:#ecfdf5;}
   .msa-bar{display:flex;height:3px;background:#eef2f7;border-radius:999px;overflow:hidden;margin:4px 0 3px;}
   .msa-bar i{display:block;height:100%;}
   .msa-bar .d{width:78%;background:#12a150;}
@@ -605,7 +606,7 @@
                     <div class="ms-frow"><i></i><span></span></div>
                     <div class="ms-frow warn"><i></i><span></span></div>
                     <div class="ms-agent">
-                      <div class="msa-head"><b>填写进度</b><span class="msa-status">2 待你</span></div>
+                      <div class="msa-head"><b>填写进度</b><span class="msa-status run">填写中</span></div>
                       <div class="msa-bar"><i class="d"></i><i class="w"></i></div>
                       <div class="msa-meta">已填 12 / 14</div>
                     </div>
@@ -663,7 +664,7 @@
           <span class="col-file">panelKit.js · .htex-compact</span>
           <h2>填写中</h2>
         </div>
-        <span class="state-chip">自动填写 · 2 项待你</span>
+        <span class="state-chip">自动填写中 · 12 / 14</span>
       </div>
       <div class="dim"><i></i><span>720 PX PAGE / 348 PX DOCK</span><i></i></div>
 
@@ -759,7 +760,7 @@
 
       <div class="note">
         <div class="note-row"><span class="tag keep">沿用</span><p>348px compact 壳、AI 助手胶囊、开始/暂停、顶部“填写进度”卡、合并状态卡。</p></div>
-        <div class="note-row"><span class="tag re">更新</span><p>去掉 tabs / 本页空项 / 页脚；进度条 12+2，状态停在“需要你处理”，2 项待核对。</p></div>
+        <div class="note-row"><span class="tag re">更新</span><p>去掉 tabs / 本页空项 / 页脚；运行中优先露出进度条 12+2，点暂停才切到“需要你处理”。</p></div>
       </div>
     </section>
   </div>
@@ -898,7 +899,8 @@
     agentMeta.textContent = '本页 14 字段 · 已填 12 / 14';
     scCount.textContent = '已完成 12 / 14';
     scRows.forEach((r) => r.classList.add('is-on'));
-    setAgentState('paused');
+    setAgentState('running');
+    agentMeta.textContent = '本页 14 字段 · 已填 12 / 14';
     if (STILL) page.classList.remove('is-filling');
   }
 
@@ -918,7 +920,6 @@
     }, 1950);
     T(() => { scCount.textContent = '已完成 12 / 14'; }, 2150);
     scRows.forEach((r, i) => T(() => r.classList.add('is-on'), 2200 + i * 160));
-    T(() => setAgentState('paused'), 3100);
   }
 
   // ── interactions ─────────────────────────────────────────
