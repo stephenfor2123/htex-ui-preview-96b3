@@ -399,6 +399,81 @@
   .sc-badge.err{color:#991b1b;}
   .sc-badge.ok{color:#0f7a5a;}
 
+  /* ── AU fill variant ─────────────────────────────────────── */
+  .portal-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.6);}
+  .portal-switch button{font:7px/1 var(--mono);letter-spacing:.04em;color:var(--muted);padding:4px 6px;border-radius:3px;}
+  .portal-switch button.on{background:var(--ink);color:#fff;}
+  .col-actions{margin-left:auto;display:flex;align-items:center;gap:6px;}
+  .col-actions .state-chip{margin-left:0;}
+
+  .fill-au{display:none;}
+  .col[data-fill-portal="us"] .fill-au{display:none;}
+  .col[data-fill-portal="us"] .fill-us{display:block;}
+  .col[data-fill-portal="au"] .fill-us{display:none;}
+  .col[data-fill-portal="au"] .fill-au{display:block;}
+
+  .pv-au{height:500px;}
+  .au-title{padding:0 16px 9px;font-size:15px;font-weight:600;color:#111;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .au-warning{margin:0 12px 10px;padding:9px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;color:#92400e;}
+  .au-warn-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;font:9px/1.4 var(--mono);letter-spacing:.02em;color:#a16207;}
+  .au-warn-badge{font-size:9px;font-weight:600;color:#fff;background:#d97706;border-radius:3px;padding:2px 5px;letter-spacing:0;}
+  .au-warning p{margin:0;font-size:11px;line-height:1.55;color:#92400e;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .au-warn-foot{display:flex;align-items:center;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;font-size:10px;line-height:1.5;color:#92400e;}
+  .au-warn-foot b{display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid #d97706;border-radius:50%;font-size:7px;font-weight:500;}
+
+  .au-progress{padding:0 16px 8px;}
+  .au-progress-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .au-progress-head b{font-size:11px;font-weight:600;color:#6b7280;}
+  .au-progress-head span{font:10px/1 var(--mono);color:#111;letter-spacing:.02em;}
+  .au-rail{display:flex;gap:3px;height:6px;margin:7px 0 0;}
+  .au-rail i{flex:1;height:6px;border-radius:2px;background:#e5e7eb;position:relative;}
+  .au-rail i.done{background:#15803d;}
+  .au-rail i.cur{background:#b45309;box-shadow:0 0 0 2px rgba(180,83,9,.18);}
+  .au-phases{display:flex;margin-top:5px;font-size:9px;line-height:1.3;color:#9ca3af;}
+  .au-phases span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .au-phases .p1{flex:4;color:#15803d;}
+  .au-phases .p2{flex:6;color:#b45309;font-weight:600;}
+  .au-phases .p3{flex:9;}
+  .au-legend{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:9px;color:#6b7280;}
+  .au-legend span{display:inline-flex;align-items:center;gap:4px;}
+  .au-legend i{width:5px;height:5px;border-radius:1px;background:#e5e7eb;}
+  .au-legend .g i{background:#15803d;}
+  .au-legend .a i{background:#b45309;}
+
+  .au-chips{display:flex;align-items:center;padding:0 16px;margin:2px 0 8px;overflow:hidden;}
+  .au-local{display:flex;align-items:center;gap:5px;min-width:0;width:100%;}
+  .au-chip{flex:0 0 auto;padding:3px 7px;border:1px solid #e5e7eb;border-radius:999px;background:#f8fafc;color:#64748b;font:500 10px/1.4 var(--sans);white-space:nowrap;}
+  .au-chip.done{background:#f0fdf4;border-color:#bbf7d0;color:#15803d;}
+  .au-chip.cur{background:#b45309;border-color:#b45309;color:#fff;}
+  .au-all{margin-left:auto;flex:0 0 auto;font:9px/1.4 var(--mono);color:var(--signal);white-space:nowrap;}
+  .au-full{display:none;flex:1;min-width:0;gap:5px;overflow-x:auto;padding-bottom:2px;}
+  .au-chips.is-expanded .au-local{display:none;}
+  .au-chips.is-expanded .au-full{display:flex;}
+  .au-note{margin:0 16px;padding-top:8px;border-top:1px solid #f0f0f0;font:10px/1.5 var(--mono);color:#6b7280;white-space:nowrap;}
+  .au-phase-list{margin:7px 16px 0;padding-top:5px;border-top:1px solid #f0f0f0;display:flex;flex-direction:column;}
+  .au-phase-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #f7f7f8;font-size:10px;line-height:1.4;color:#9ca3af;}
+  .au-phase-row:last-child{border-bottom:0;}
+  .au-phase-row b{font:9px/1 var(--mono);font-weight:500;color:#6b7280;}
+  .au-phase-row.done{color:#15803d;}
+  .au-phase-row.done b{color:#15803d;}
+  .au-phase-row.active{color:#b45309;font-weight:600;}
+  .au-phase-row.active b{color:#b45309;}
+
+  .au-gov-head{background:#0f3d3e!important;}
+  .pv-au-page{background:#f1f5f2!important;}
+  .au-form{width:312px;margin:14px 0 0 16px;}
+  .au-form h3{margin:0;font-size:17px;line-height:1.2;letter-spacing:-.02em;color:#0f3d3e;font-weight:700;}
+  .au-form .sub{margin:5px 0 9px;font-size:7.5px;line-height:1.45;color:#6f7a70;}
+  .au-form-warn{display:flex;gap:7px;padding:7px 8px;margin-bottom:9px;border:1px solid #ecd3a7;background:#fffbeb;border-radius:3px;color:#8a5a14;font-size:7.5px;line-height:1.45;}
+  .au-form-warn b{flex:0 0 auto;font:8px/1 var(--mono);color:#b45309;}
+  .au-form .gfield{margin-bottom:9px;}
+  .au-form .gfield label{font-size:8px;}
+  .au-form .gbox{height:26px;font-size:9px;}
+
+  .note-us{display:none;}
+  .col[data-fill-portal="us"] .note-au{display:none;}
+  .col[data-fill-portal="us"] .note-us{display:flex;flex-direction:column;gap:7px;}
+
   /* ── source map ──────────────────────────────────────────── */
   .source{position:relative;z-index:10;max-width:1560px;margin:18px auto 0;padding:12px 40px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;}
   .source .s-lab{font:7px/1 var(--mono);letter-spacing:.14em;color:var(--faint);}
@@ -446,7 +521,7 @@
     <span class="wordmark">Htex</span>
     <span class="sys">PLUGIN UI / GROUNDED</span>
   </div>
-  <div class="top-mid"><span>SOURCE</span><b>popup.html / popup.js / panelKit.js / usHarnessBridge.js</b></div>
+  <div class="top-mid"><span>SOURCE</span><b>popup.html / panelKit.js / navAu.js / usHarnessBridge.js</b></div>
   <div class="top-right">
     <details class="sites" id="sites">
       <summary>
@@ -473,7 +548,7 @@
   <div class="intro-copy">
     <div class="eyebrow">PLUGIN UI / 03 STATES</div>
     <h1>兑换 → 就绪 → 填写</h1>
-    <p>沿用 <b>popup.html / popup.js / panelKit.js</b> 的真实组件与尺寸；右侧按当前 <b>htex-compact + usHarnessBridge agent card</b> 的交互重画，不再使用旧的 tabs / 本页空项 / 页脚。</p>
+    <p>左两屏沿用现有 <b>US 兑换 / 就绪</b>态；右侧切到 <b>AU Visitor 600</b>，按 <b>348px 面板 + 19 段申请位置</b>重画填写态。US 可在右上角开关切回。</p>
   </div>
   <div class="intro-stats" aria-label="关键尺寸">
     <div class="stat"><b>340</b><span>PX POPUP</span></div>
@@ -657,19 +732,25 @@
     </section>
 
     <!-- ═══════════ 03 · fill ═══════════ -->
-    <section class="col">
+    <section class="col" data-fill-portal="au">
       <div class="col-head">
         <span class="col-no">03</span>
         <div class="col-titles">
-          <span class="col-file">panelKit.js · .htex-compact</span>
+          <span class="col-file" id="fillFile">panelKit.js · navAu.js</span>
           <h2>填写中</h2>
         </div>
-        <span class="state-chip">自动填写中 · 12 / 14</span>
+        <div class="col-actions">
+          <div class="portal-switch" role="group" aria-label="切换示例门户">
+            <button type="button" data-portal="us">US</button>
+            <button type="button" data-portal="au" class="on">AU</button>
+          </div>
+          <span class="state-chip" id="fillStateChip">AU · 5 / 19</span>
+        </div>
       </div>
       <div class="dim"><i></i><span>720 PX PAGE / 348 PX DOCK</span><i></i></div>
 
       <div class="surface">
-        <div class="pv-browser">
+        <div class="pv-browser fill-us">
           <div class="pv-chrome">
             <div class="bdots" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="burl">
@@ -755,10 +836,107 @@
               </div>
             </aside>
           </div>
+
         </div>
+
+                    <!-- AU variant · 19 段申请位置 -->
+          <div class="pv-browser fill-au">
+            <div class="pv-chrome">
+              <div class="bdots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="burl">
+                <span class="lock" aria-hidden="true"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                <span class="u">https://online.immi.gov.au/elp/app</span>
+                <span class="demo">DEMO</span>
+              </div>
+            </div>
+
+            <div class="pv-page pv-au-page">
+              <div class="gov-head au-gov-head">
+                <b>ImmiAccount</b><span>Department of Home Affairs</span>
+                <em>非官方示意</em>
+              </div>
+              <div class="gov-strip">
+                <span>APPLICATION <b>Visitor Visa (600)</b></span>
+                <span>PAGE <b>5 / 19</b></span>
+                <span class="right">中文对照 ON</span>
+              </div>
+
+              <div class="au-form">
+                <h3>Critical data confirmation</h3>
+                <p class="sub">Check the current location details before continuing.</p>
+                <div class="au-form-warn"><b>!</b><span>Warning! The current location of the applicant cannot be verified.</span></div>
+                <div class="gfield kept" data-field="loc">
+                  <label>Current location <em class="gtag warn">待确认</em></label>
+                  <div class="gbox"><span>Hanoi, Viet Nam</span></div>
+                </div>
+                <div class="gfield filled">
+                  <label>Passport number <em class="gtag ok">已填</em></label>
+                  <div class="gbox"><span>E12345678</span></div>
+                </div>
+                <div class="gfield filled">
+                  <label>Given names <em class="gtag ok">已填</em></label>
+                  <div class="gbox"><span>YU</span></div>
+                </div>
+                <div class="gfield filled">
+                  <label>Date of birth <em class="gtag ok">已填</em></label>
+                  <div class="gbox"><span>01-JAN-1990</span></div>
+                </div>
+              </div>
+
+              <aside class="pv-dock pv-au" aria-label="Htex 澳签填写面板">
+                <div class="dock-head">
+                  <div class="dock-wordmark">Htex <small>AI 助手</small></div>
+                  <div class="dock-head-actions">
+                    <button class="agent-toggle paused" type="button" title="继续填写" aria-label="继续填写">▶</button>
+                    <button class="dock-exit" type="button" title="结束本次填写" aria-label="结束本次填写">×</button>
+                  </div>
+                </div>
+
+                <div class="au-title">CHEN YU · 旅游签 600 · 澳大利亚</div>
+
+                <div class="au-warning">
+                  <div class="au-warn-head"><span class="au-warn-badge">需你确认</span><span>官网提示</span></div>
+                  <p>Warning! The current location of the applicant cannot be verified. Check the current location details provided and amend as necessary. The applicant will be able to continue after this is confirmed.</p>
+                  <div class="au-warn-foot"><b>▶</b>处理完点继续；签名/付款/提交仍由本人操作。</div>
+                </div>
+
+                <div class="au-progress">
+                  <div class="au-progress-head"><b>申请位置</b><span>5 / 19 · 26%</span></div>
+                  <div class="au-rail" aria-label="19 段申请位置">
+                    <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="cur"></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="au-phases"><span class="p1">申请信息</span><span class="p2">行程与联系人</span><span class="p3">背景与声明</span></div>
+                  <div class="au-legend"><span class="g"><i></i>已完成 4</span><span class="a"><i></i>当前 1</span><span><i></i>未开始 14</span></div>
+                </div>
+
+                <div class="au-chips" id="auChips">
+                  <div class="au-local">
+                    <span class="au-chip cur">5 关键信息确认</span>
+                    <span class="au-chip">6 同行人</span>
+                    <span class="au-chip">7 联系方式</span>
+                  </div>
+                  <div class="au-full" id="auFull"></div>
+                  <button class="au-all" id="auAll" type="button">全部 19 段</button>
+                </div>
+
+                <div class="au-note">第 5/19 · 关键信息确认</div>
+
+                <div class="au-phase-list">
+                  <div class="au-phase-row done"><span>申请信息</span><b>4 / 4</b></div>
+                  <div class="au-phase-row active"><span>行程与联系人</span><b>1 / 6</b></div>
+                  <div class="au-phase-row"><span>背景与声明</span><b>0 / 9</b></div>
+                </div>
+              </aside>
+            </div>
+          </div>
       </div>
 
-      <div class="note">
+      <div class="note note-au">
+        <div class="note-row"><span class="tag keep">沿用</span><p>348px 面板、19 段申请位置、当前段琥珀、已完成绿色；警告卡与“第 5/19”口径保留。</p></div>
+        <div class="note-row"><span class="tag re">优化</span><p>进度条按 3 个阶段分组，补 26%、图例和“当前/下两段” chips；19 段全量收进“全部”。</p></div>
+      </div>
+      <div class="note note-us">
         <div class="note-row"><span class="tag keep">沿用</span><p>348px compact 壳、AI 助手胶囊、开始/暂停、顶部“填写进度”卡、合并状态卡。</p></div>
         <div class="note-row"><span class="tag re">更新</span><p>去掉 tabs / 本页空项 / 页脚；运行中优先露出进度条 12+2，点暂停才切到“需要你处理”。</p></div>
       </div>
@@ -769,7 +947,7 @@
 
 <footer class="source">
   <div class="s-lab">SOURCE / 现有代码</div>
-  <div class="s-files"><span>popup.html</span><span>popup.js</span><span>src/panelKit.js</span><span>src/usHarnessBridge.js</span><span>src/i18n.js</span></div>
+  <div class="s-files"><span>popup.html</span><span>popup.js</span><span>src/panelKit.js</span><span>src/navAu.js</span><span>src/harnessBridge.js</span><span>src/usHarnessBridge.js</span><span>src/i18n.js</span></div>
   <div class="s-note"><b>不新增页面</b> · 不改现有信息架构 · 只增强三个局部 · 外链均指向真实官网</div>
 </footer>
 
@@ -964,6 +1142,53 @@
     setAgentState(paused ? 'paused' : 'running');
     toast(paused ? '已暂停；处理完点 ▶ 继续' : '继续自动填写');
   });
+
+  // ── AU 19-section nav ────────────────────────────────────
+  const AU_SECTIONS = [
+    '条款与条件', '申请情境', '申请人信息', '护照', '关键信息确认',
+    '同行人', '联系方式', '授权收件人', '未同行家庭成员', '入境与行程',
+    '家庭担保', '境外就业', '资金支持', '商务活动', '补充信息 / 保险',
+    '健康声明', '品格声明', '签证史', '声明'
+  ];
+  const AU_VISITED = new Set([0, 1, 2, 3]);
+  const AU_CURRENT = 4;
+  function renderAuFull() {
+    const host = $('#auFull');
+    if (!host) return;
+    host.innerHTML = '';
+    AU_SECTIONS.forEach((label, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'au-chip' + (i === AU_CURRENT ? ' cur' : AU_VISITED.has(i) ? ' done' : '');
+      chip.textContent = (AU_VISITED.has(i) ? '✓ ' : (i + 1) + ' ') + label;
+      host.appendChild(chip);
+    });
+  }
+  renderAuFull();
+  $('#auAll')?.addEventListener('click', () => {
+    const box = $('#auChips');
+    const expanded = box.classList.toggle('is-expanded');
+    $('#auAll').textContent = expanded ? '收起' : '全部 19 段';
+    if (expanded) {
+      requestAnimationFrame(() => {
+        const host = $('#auFull');
+        const cur = $('#auFull .au-chip.cur');
+        if (host && cur) host.scrollLeft = Math.max(0, cur.offsetLeft - host.clientWidth / 2 + cur.offsetWidth / 2);
+      });
+    }
+  });
+
+  // ── portal switch ───────────────────────────────────────
+  const fillCol = document.querySelector('.col[data-fill-portal]');
+  const fillFile = $('#fillFile');
+  const fillChip = $('#fillStateChip');
+  function setFillPortal(portal) {
+    if (!fillCol) return;
+    fillCol.dataset.fillPortal = portal;
+    $$('.portal-switch button').forEach((b) => b.classList.toggle('on', b.dataset.portal === portal));
+    if (fillFile) fillFile.textContent = portal === 'au' ? 'panelKit.js · navAu.js' : 'panelKit.js · .htex-compact';
+    if (fillChip) fillChip.textContent = portal === 'au' ? 'AU · 5 / 19' : 'US · 12 / 14';
+  }
+  $$('.portal-switch button').forEach((b) => b.addEventListener('click', () => setFillPortal(b.dataset.portal)));
 
   // ── replay / menu ────────────────────────────────────────
   $('#replay').addEventListener('click', () => {
