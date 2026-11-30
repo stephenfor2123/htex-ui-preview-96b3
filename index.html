@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f14">
+<title>Htex 插件 UI · 基于现有代码的三屏设计</title>
+<meta name="description" content="沿用 popup.html / popup.js / panelKit.js 的三屏设计：兑换前、兑换后、填写中。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='-apple-system,Helvetica,Arial' font-weight='900' font-size='44' fill='%230b0f14'%3EH%3C/text%3E%3C/svg%3E">
+<style>
+  /* finesse · register=product · A=cobalt signal on blueprint board · B=system grotesk + mono labels
+   * C=3-up design board at 1:1 surfaces · D=R1/R3 + one scan beat · E=technical drawing board
+   * SOUL=6 SPECTACLE=4 DENSITY=8 */
+  :root{
+    --board:#eef1f4;
+    --board-2:#f7f8fa;
+    --ink:#0b0f14;
+    --ink-2:#28323c;
+    --muted:#5f6b76;
+    --faint:#8b96a0;
+    --line:rgba(11,15,20,.10);
+    --line-2:rgba(11,15,20,.17);
+    --signal:#2d5bd8;
+    --signal-2:#1e46b8;
+    --signal-soft:#eef3ff;
+    --green:#0f7a5a;
+    --green-soft:#ecfdf5;
+    --amber:#9a5b00;
+    --amber-soft:#fef3c7;
+    --red:#a33a30;
+    --red-soft:#fef2f2;
+    --paper:#f5f3ed;
+    --paper-2:#fffdf7;
+    --paper-line:#d8d1c1;
+    --paper-ink:#202b31;
+    --popup:#ffffff;
+    --panel:#ffffff;
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono","IBM Plex Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;
+    --shadow-popup:0 28px 60px -32px rgba(15,23,42,.45),0 0 0 1px rgba(15,23,42,.06);
+    --shadow-panel:0 18px 44px -22px rgba(15,23,42,.38),0 0 0 1px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100%;}
+  body{
+    background:var(--board);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;overflow-x:clip;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  button:disabled{cursor:not-allowed;}
+  :focus-visible{outline:2px solid var(--signal);outline-offset:3px;}
+  ::selection{background:rgba(45,91,216,.16);}
+
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 460px at 78% -10%,rgba(45,91,216,.075),transparent 65%),
+      radial-gradient(600px 380px at 4% 105%,rgba(15,23,42,.05),transparent 70%);
+  }
+  .bg::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(11,15,20,.042) 1px,transparent 1px),linear-gradient(90deg,rgba(11,15,20,.042) 1px,transparent 1px);
+    background-size:24px 24px;
+    mask-image:radial-gradient(1200px 700px at 55% 40%,#000 0%,rgba(0,0,0,.55) 58%,transparent 92%);
+  }
+
+  /* ── top bar ─────────────────────────────────────────────── */
+  .topbar{
+    position:relative;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 22px;
+    background:#0b0f14;color:#f4f7fa;border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .mark{width:25px;height:25px;flex:0 0 25px;border-radius:6px;background:#f7f9fb;color:#0b0f14;display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:-.08em;}
+  .wordmark{font-size:14px;font-weight:650;letter-spacing:-.01em;}
+  .sys{margin-left:2px;padding-left:12px;border-left:1px solid rgba(255,255,255,.16);font:8px/1 var(--mono);letter-spacing:.14em;color:#8e9aa5;white-space:nowrap;}
+  .top-mid{margin-left:auto;display:flex;align-items:center;gap:6px;font:8px/1 var(--mono);letter-spacing:.08em;color:#8e9aa5;}
+  .top-mid b{color:#d5dde4;font-weight:500;}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .sites{position:relative;}
+  .sites summary{
+    list-style:none;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 9px;
+    border:1px solid rgba(255,255,255,.16);border-radius:6px;
+    color:#d5dde4;font:9px/1 var(--mono);cursor:pointer;user-select:none;
+  }
+  .sites summary::-webkit-details-marker{display:none;}
+  .sites summary:hover{border-color:rgba(255,255,255,.3);}
+  .sites .live{width:5px;height:5px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.7);}
+  .sites .chev{transition:transform .2s;}
+  .sites[open] .chev{transform:rotate(180deg);}
+  .sites-menu{
+    position:absolute;right:0;top:36px;width:300px;padding:6px;z-index:30;
+    background:#111820;border:1px solid rgba(255,255,255,.14);border-radius:9px;
+    box-shadow:0 24px 60px -18px rgba(0,0,0,.6);
+  }
+  .sm-head{padding:7px 8px 8px;border-bottom:1px solid rgba(255,255,255,.09);font:7px/1 var(--mono);letter-spacing:.14em;color:#7f8c97;margin-bottom:3px;}
+  .sites-menu a{display:flex;align-items:center;gap:9px;padding:8px;border-radius:5px;color:#c3cdd5;font-size:10px;}
+  .sites-menu a:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .sites-menu a b{font-weight:500;}
+  .sites-menu a em{margin-left:auto;font:7px/1 var(--mono);font-style:normal;color:#7f8c97;}
+  .sites-menu a .flag{width:18px;font:7px/1 var(--mono);color:#8e9aa5;text-align:center;}
+  .replay{
+    width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);
+    border-radius:6px;color:#c3cdd5;
+  }
+  .replay:hover{border-color:rgba(255,255,255,.3);color:#fff;}
+
+  /* ── intro ───────────────────────────────────────────────── */
+  .intro{
+    position:relative;z-index:10;display:flex;align-items:flex-end;gap:30px;
+    padding:26px 40px 22px;max-width:1560px;margin:0 auto;
+  }
+  .intro-copy{min-width:0;}
+  .eyebrow{display:flex;align-items:center;gap:8px;font:8px/1 var(--mono);letter-spacing:.16em;color:var(--signal);}
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--signal);}
+  .intro h1{margin:10px 0 0;font-size:34px;line-height:1.04;letter-spacing:-.045em;font-weight:650;color:var(--ink);}
+  .intro p{margin:9px 0 0;max-width:760px;font-size:12px;line-height:1.7;color:var(--muted);}
+  .intro p b{color:var(--ink-2);font-weight:600;}
+  .intro-stats{margin-left:auto;display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.55);overflow:hidden;flex:0 0 auto;}
+  .stat{padding:9px 14px;border-left:1px solid var(--line);min-width:76px;}
+  .stat:first-child{border-left:0;}
+  .stat b{display:block;font:16px/1 var(--mono);letter-spacing:-.04em;color:var(--ink);font-weight:500;}
+  .stat span{display:block;margin-top:4px;font:7px/1 var(--mono);letter-spacing:.08em;color:var(--faint);white-space:nowrap;}
+
+  /* ── board ───────────────────────────────────────────────── */
+  .board-viewport{position:relative;z-index:5;width:100%;display:flex;justify-content:center;}
+  .board{
+    width:1480px;display:grid;grid-template-columns:340px 340px 720px;gap:40px;align-items:start;
+    transform-origin:top center;
+  }
+  .col{min-width:0;display:flex;flex-direction:column;}
+  .col-head{display:flex;align-items:flex-start;gap:10px;min-height:48px;}
+  .col-no{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:5px;background:var(--signal);color:#fff;font:9px/1 var(--mono);margin-top:1px;}
+  .col-titles{min-width:0;}
+  .col-file{display:block;font:7.5px/1 var(--mono);letter-spacing:.09em;color:var(--signal);white-space:nowrap;}
+  .col-head h2{margin:4px 0 0;font-size:15px;line-height:1.2;font-weight:650;letter-spacing:-.015em;color:var(--ink);}
+  .state-chip{margin-left:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:4px;padding:3px 6px;font:7px/1 var(--mono);letter-spacing:.08em;color:var(--muted);background:rgba(255,255,255,.6);white-space:nowrap;}
+  .dim{display:flex;align-items:center;gap:8px;margin:2px 0 9px;color:var(--faint);font:7px/1 var(--mono);letter-spacing:.08em;}
+  .dim i{flex:1;height:1px;background:var(--line-2);position:relative;}
+  .dim i::before,.dim i::after{content:"";position:absolute;top:-3px;width:1px;height:7px;background:var(--line-2);}
+  .dim i:first-child::before{left:0;}
+  .dim i:first-child::after{display:none;}
+  .dim i:last-child::after{right:0;}
+  .dim i:last-child::before{display:none;}
+  .surface{position:relative;min-height:600px;display:flex;align-items:flex-start;justify-content:center;}
+  .surface::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:600px;border-radius:10px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.08));
+    border:1px solid rgba(11,15,20,.055);
+  }
+  .surface::after{
+    content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(11,15,20,.06),transparent);pointer-events:none;
+  }
+  .note{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px;}
+  .note-row{display:flex;align-items:flex-start;gap:7px;}
+  .note-row p{margin:0;font-size:9.5px;line-height:1.55;color:var(--muted);}
+  .tag{flex:0 0 auto;font:6.8px/1 var(--mono);letter-spacing:.04em;border-radius:3px;padding:3px 4px;white-space:nowrap;}
+  .tag.keep{color:#4b5563;background:#e9edf1;}
+  .tag.add{color:var(--signal);background:var(--signal-soft);border:1px solid rgba(45,91,216,.14);}
+  .tag.re{color:#8a5a14;background:#fdf3e1;border:1px solid #ecd3a7;}
+
+  /* ── popup (mirrors popup.html tokens) ───────────────────── */
+  .pv-popup{
+    position:relative;z-index:2;width:340px;padding:16px;background:var(--popup);color:#111;
+    font:13px/1.5 var(--sans);border-radius:12px;box-shadow:var(--shadow-popup);
+  }
+  .pv-popup .hd{display:flex;align-items:center;gap:7px;margin-bottom:11px;min-height:22px;}
+  .pv-popup .hx-wordmark{font-size:14px;font-weight:600;line-height:1.4;letter-spacing:0;}
+  .pv-popup .badge{font-size:11px;padding:2px 6px;border-radius:6px;background:#e0f2fe;color:#0369a1;line-height:1.4;white-space:nowrap;}
+  .pv-popup .hx-status{font-size:11px;font-weight:500;color:#065f46;background:#ecfdf5;border-radius:6px;padding:2px 7px;white-space:nowrap;line-height:1.5;margin-left:auto;}
+  .pv-popup .hx-card{background:#f8fafc;border:1px solid #e8eaed;border-radius:8px;padding:10px 12px;}
+  .pv-popup .hx-card-title{font-size:11px;font-weight:600;color:#6b7280;letter-spacing:0;}
+  .pv-popup .hx-small{font-size:11px;color:#6b7280;line-height:1.7;}
+  .pv-popup .code-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;font:7px/1 var(--mono);letter-spacing:.1em;color:#9ca3af;}
+  .pv-popup .code-meta span:first-child{color:var(--signal);}
+  .pv-popup .code-input{
+    width:100%;margin:7px 0 7px;padding:10px 11px;border:1px solid #d1d5db;border-radius:8px;
+    background:#fff;color:#111;font:600 18px/1 var(--mono);letter-spacing:2px;text-transform:uppercase;
+    outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .pv-popup .code-input:focus{border-color:var(--signal);box-shadow:0 0 0 3px rgba(45,91,216,.11);}
+  .pv-popup .hx-btn{width:100%;border:1px solid #d1d5db;background:#fff;color:#111;border-radius:8px;padding:10px;font-size:13px;font-weight:500;line-height:1.4;cursor:pointer;transition:background .15s,border-color .15s;}
+  .pv-popup .hx-btn.hx-primary{background:#111;color:#fff;border-color:#111;}
+  .pv-popup .hx-btn.hx-primary:hover{background:#1f2937;border-color:#1f2937;}
+  .pv-popup .hx-btn.hx-primary[disabled]{background:#d1d5db;border-color:#d1d5db;color:#fff;cursor:not-allowed;}
+  .pv-popup .status{font-size:12px;padding:8px 10px;border-radius:8px;margin-top:10px;line-height:1.5;}
+  .pv-popup .status.idle{background:#f3f4f6;color:#4b5563;}
+  .pv-popup .status.info{background:#eff6ff;color:#1e40af;}
+  .pv-popup .status.ok{background:#ecfdf5;color:#065f46;}
+
+  .home-entry{display:flex;align-items:flex-start;gap:9px;margin-top:10px;padding:9px 10px;border:1px dashed #d9dee5;border-radius:8px;background:#fbfcfd;}
+  .he-icon{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:5px;background:var(--signal-soft);color:var(--signal);font-size:11px;line-height:1;}
+  .home-entry b{display:block;font-size:9.5px;font-weight:500;color:#6b7280;line-height:1.4;}
+  .home-entry a{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:11px;color:var(--signal);line-height:1.5;}
+  .home-entry a:hover{text-decoration:underline;}
+
+  .quick-flow{margin-top:10px;padding-top:10px;border-top:1px solid #eceff2;}
+  .qf-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:7px/1 var(--mono);letter-spacing:.1em;color:#9ca3af;}
+  .qf-head span:first-child{color:#6b7280;letter-spacing:.02em;font-size:9px;}
+  .qf-steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px;}
+  .qf-steps::before{content:"";position:absolute;left:9px;right:9px;top:8px;height:1px;background:#e5e7eb;}
+  .qf-step{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .qf-step b{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #d1d5db;color:#9ca3af;font:7px/1 var(--mono);}
+  .qf-step.is-on b{background:var(--signal);border-color:var(--signal);color:#fff;box-shadow:0 0 0 3px rgba(45,91,216,.1);}
+  .qf-step span{font-size:9px;line-height:1.3;color:#9ca3af;white-space:nowrap;}
+  .qf-step.is-on span{color:#111;font-weight:500;}
+  .qf-note{margin-top:7px;font-size:9px;line-height:1.5;color:#9ca3af;}
+  .qrk{position:absolute;z-index:2;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--signal);box-shadow:0 0 7px rgba(45,91,216,.55);animation:qfDot 4.8s ease-in-out infinite;}
+  @keyframes qfDot{0%,100%{left:9px;opacity:.25}20%,80%{opacity:1}50%{left:calc(100% - 14px);opacity:1}}
+
+  .pv-foot{display:flex;align-items:center;gap:6px;margin-top:11px;padding-top:9px;border-top:1px solid #f0f1f3;font:7px/1 var(--mono);letter-spacing:.04em;color:#9ca3af;}
+  .pv-foot .dot{width:4px;height:4px;border-radius:50%;background:var(--green);}
+  .pv-foot span + span::before{content:"·";margin-right:6px;color:#d1d5db;}
+
+  /* ready */
+  .ready-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:1px;}
+  .pv-popup .hx-name{font-size:15px;font-weight:600;color:#111;line-height:1.4;letter-spacing:0;}
+  .ready-date{font:8px/1 var(--mono);color:#9ca3af;letter-spacing:.04em;}
+  .ready-meta{margin-top:3px;font:7.5px/1.5 var(--mono);letter-spacing:.02em;color:#9ca3af;}
+  .ready-meta b{color:#6b7280;font-weight:500;}
+  .steps-card{margin-top:10px;padding:9px 10px 8px;}
+  .steps-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .guide-link{font:8px/1 var(--mono);letter-spacing:.02em;color:var(--signal);}
+  .guide-link:hover{text-decoration:underline;}
+  .hx-preview{position:relative;height:150px;margin-top:7px;border:1px solid #e5e7eb;border-radius:7px;overflow:hidden;background:#eef1f5;}
+  .hx-pv-scene{position:absolute;left:0;right:0;top:0;bottom:27px;opacity:0;transform:translateY(3px);transition:opacity .3s,transform .3s;pointer-events:none;}
+  .hx-pv-scene.is-on{opacity:1;transform:none;}
+  .hx-pv-caption{position:absolute;left:0;right:0;bottom:0;height:26px;display:flex;align-items:center;background:#fff;border-top:1px solid #e5e7eb;z-index:3;}
+  .hx-pv-caption span{flex:1;text-align:center;font-size:8px;line-height:1;color:#9ca3af;white-space:nowrap;}
+  .hx-pv-caption span.on{color:#111;font-weight:600;}
+  .hx-pv-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(45,91,216,.10);z-index:4;}
+  .hx-pv-progress i{display:block;height:100%;width:0;background:var(--signal);transition:width .25s linear;}
+  .hx-preview-tip{margin:7px 0 0;font-size:9px;line-height:1.55;color:#6b7280;}
+
+  .mini{position:absolute;left:9px;right:9px;top:9px;bottom:9px;border:1px solid #e5e7eb;border-radius:5px;background:#fff;overflow:hidden;}
+  .mini-chrome{height:15px;display:flex;align-items:center;gap:2px;padding:0 5px;background:#f1f3f5;border-bottom:1px solid #e5e7eb;font:5px/1 var(--mono);color:#9ca3af;}
+  .mini-chrome i{width:3px;height:3px;border-radius:50%;background:#c7cdd4;}
+  .mini-chrome span{margin-left:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .mini-body{padding:8px 9px;}
+
+  .ms-pop{width:74%;margin:0 auto;padding:6px;border:1px solid #e8eaed;border-radius:4px;background:#f8fafc;}
+  .ms-pop b{display:block;font-size:6.5px;font-weight:600;color:#111;margin-bottom:4px;}
+  .ms-cta{height:14px;border-radius:3px;background:#111;color:#fff;font:5.5px/14px var(--sans);text-align:center;}
+  .ms-note{margin-top:5px;text-align:center;font:5.5px/1.4 var(--mono);color:#9ca3af;}
+  .ms-login{background:#f7f9fb;padding:7px 9px;height:100%;}
+  .ms-login .lg-head{height:10px;background:#0c4a6e;border-radius:2px;margin:-7px -9px 8px;}
+  .ms-login b{display:block;font-size:6.5px;color:#111;margin-bottom:5px;}
+  .ms-field{height:9px;border:1px solid #d1d5db;border-radius:2px;background:#fff;margin-bottom:4px;}
+  .ms-badge{display:inline-block;margin-top:2px;padding:2px 4px;border-radius:2px;background:#ecfdf5;color:#065f46;font:5px/1 var(--mono);}
+  .ms-form{position:relative;padding:7px 9px;height:100%;}
+  .ms-form b{display:block;font-size:6px;color:#0c4a6e;margin-bottom:4px;}
+  .ms-frow{margin-bottom:4px;}
+  .ms-frow i{display:block;width:30%;height:2px;background:#cbd5e1;margin-bottom:2px;}
+  .ms-frow span{display:block;height:8px;border:1px solid #d1d5db;border-radius:2px;background:#fff;}
+  .ms-frow.warn span{border-color:#e0b878;background:#fff8ec;}
+  .ms-dock{position:absolute;right:5px;top:22px;width:58px;padding:4px;border:1px solid #e5e7eb;border-radius:3px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12);}
+  .ms-dock b{font:4.5px/1 var(--mono);color:#6b7280;margin:0 0 3px;}
+  .ms-dock .bar{height:2px;background:#eef1f5;border-radius:1px;overflow:hidden;margin-bottom:3px;}
+  .ms-dock .bar i{display:block;width:72%;height:100%;background:var(--signal);}
+  .ms-dock em{display:block;font:4px/1.5 var(--mono);font-style:normal;color:#0f7a5a;}
+  .ms-scan{position:absolute;left:5px;right:5px;top:10px;height:1px;background:linear-gradient(90deg,transparent,var(--signal),transparent);box-shadow:0 0 6px rgba(45,91,216,.5);animation:miniScan 2.6s ease-in-out infinite;}
+  @keyframes miniScan{0%,100%{top:10px;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:86%;opacity:0}}
+
+  .feature-box{margin-top:10px;border:1px solid #e8eaed;border-radius:8px;background:#f8fafc;padding:8px 10px;}
+  .fb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:7px/1 var(--mono);letter-spacing:.08em;color:#9ca3af;padding-bottom:5px;}
+  .fb-head span:first-child{color:#6b7280;font-size:9px;letter-spacing:.02em;}
+  .feat{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-top:1px solid #edf0f3;}
+  .feat:first-of-type{border-top:0;}
+  .fi{width:17px;height:17px;flex:0 0 17px;border:1px solid #e2e6ea;border-radius:4px;background:#fff;display:grid;place-items:center;color:var(--signal);font:8px/1 var(--mono);margin-top:1px;}
+  .feat b{display:block;font-size:10px;font-weight:600;color:#374151;line-height:1.35;}
+  .feat small{display:block;font-size:8px;line-height:1.4;color:#9ca3af;margin-top:1px;}
+  .pv-popup .hx-textaction{display:block;margin-top:9px;font-size:11px;color:#6b7280;line-height:1.7;text-align:left;}
+  .pv-popup .hx-textaction:hover{color:#111;}
+  .pv-popup .ready-cta{margin-top:10px;}
+
+  /* ── fill composition ────────────────────────────────────── */
+  .pv-browser{position:relative;z-index:2;width:720px;height:600px;border:1px solid #d6dbe1;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 28px 70px -36px rgba(15,23,42,.45);}
+  .pv-chrome{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#f1f3f5;border-bottom:1px solid #e2e6ea;}
+  .bdots{display:flex;gap:4px;}
+  .bdots i{width:7px;height:7px;border-radius:50%;background:#c9d0d7;}
+  .bdots i:first-child{background:#d9a5a0;}
+  .bdots i:nth-child(2){background:#dcc39b;}
+  .bdots i:nth-child(3){background:#a9cbbb;}
+  .burl{flex:1;height:22px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid #e2e6ea;border-radius:5px;background:#fff;min-width:0;font:8px/1 var(--mono);color:#6b7280;}
+  .burl .lock{color:#0f7a5a;display:flex;}
+  .burl .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .burl .demo{margin-left:auto;flex:0 0 auto;border:1px solid #e5e7eb;border-radius:3px;padding:2px 4px;font-size:6px;color:#9ca3af;}
+
+  .pv-page{position:relative;height:566px;background:var(--paper);overflow:hidden;}
+  .gov-head{height:38px;display:flex;align-items:center;gap:9px;padding:0 16px;background:#123b5b;color:#f2f6f8;}
+  .gov-head b{font-size:13px;font-weight:800;letter-spacing:-.02em;}
+  .gov-head span{font:7px/1 var(--mono);color:rgba(242,246,248,.62);}
+  .gov-head em{margin-left:auto;font:6px/1 var(--mono);font-style:normal;letter-spacing:.08em;color:#ffd9a6;border:1px solid rgba(255,217,166,.3);border-radius:3px;padding:3px 5px;}
+  .gov-strip{height:27px;display:flex;align-items:center;gap:15px;padding:0 16px;background:#e9e4d8;border-bottom:1px solid var(--paper-line);font:7px/1 var(--mono);color:#5d6a6d;}
+  .gov-strip b{color:#29383c;font-weight:600;}
+  .gov-strip .right{margin-left:auto;color:#2b6b58;}
+
+  .gov-form{width:300px;margin:15px 0 0 18px;}
+  .gov-form h3{margin:0;font-size:17px;line-height:1.2;letter-spacing:-.02em;color:#123b5b;font-weight:700;}
+  .gov-form p{margin:5px 0 11px;font-size:7.5px;line-height:1.45;color:#6f7a70;}
+  .gfield{margin-bottom:9px;}
+  .gfield label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;font-size:8px;color:#53625f;line-height:1.3;}
+  .gtag{font:6px/1 var(--mono);border-radius:2px;padding:2px 3px;white-space:nowrap;}
+  .gtag.ok{color:#1d6f58;background:#e9f6ef;border:1px solid #bfe2d2;}
+  .gtag.warn{color:#8a5a14;background:#fdf3e1;border:1px solid #ecd3a7;}
+  .gtag.need{color:#a33f35;background:#fdecea;border:1px solid #efc3bd;}
+  .gbox{height:26px;display:flex;align-items:center;padding:0 7px;border:1px solid #cec7b7;border-radius:3px;background:var(--paper-2);font-size:9px;color:var(--paper-ink);transition:opacity .25s,background .25s,border-color .25s;}
+  .gfield.filled .gbox{border-color:#a9cdbd;background:#f4fbf7;}
+  .gfield.kept .gbox{border-color:#dfb26e;background:#fff8ec;}
+  .gfield.need .gbox{border-color:#dfa49d;background:#fff5f3;border-style:dashed;}
+  .gfield.need .gbox span{color:#a6554b;font-style:italic;}
+  .gfield.is-pulse .gbox{animation:fieldPulse 1.1s ease-in-out 2;}
+  .pv-page.is-filling .gfield .gbox span,.pv-page.is-filling .gfield .gtag{opacity:0;}
+  .pv-page.is-filling .gfield .gbox{background:#f7f4ec;border-color:#ddd6c7;}
+  .pv-page.is-filling .gfield.is-done .gbox span,.pv-page.is-filling .gfield.is-done .gtag{opacity:1;}
+  .pv-page.is-filling .gfield.is-done.filled .gbox{border-color:#a9cdbd;background:#f4fbf7;}
+  .pv-page.is-filling .gfield.is-done.kept .gbox{border-color:#dfb26e;background:#fff8ec;}
+  .pv-page.is-filling .gfield.is-done.need .gbox{border-color:#dfa49d;background:#fff5f3;border-style:dashed;}
+  .pv-scan{position:absolute;left:0;right:0;top:65px;height:2px;background:linear-gradient(90deg,transparent,rgba(45,91,216,.9),transparent);box-shadow:0 0 14px rgba(45,91,216,.55);opacity:0;pointer-events:none;z-index:2;}
+  .pv-page.is-scanning .pv-scan{opacity:1;animation:pageScan 1.45s cubic-bezier(.3,0,.7,1) forwards;}
+  @keyframes pageScan{0%{top:65px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:540px;opacity:0}}
+  @keyframes fieldPulse{0%,100%{box-shadow:0 0 0 0 rgba(163,58,48,0)}50%{box-shadow:0 0 0 4px rgba(163,58,48,.14)}}
+
+  /* dock — mirrors panelKit.js .htex-dock */
+  .pv-dock{position:absolute;right:10px;top:10px;width:390px;height:546px;z-index:4;display:flex;flex-direction:column;background:var(--panel);border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden;color:#111;font:13px/1.5 var(--sans);}
+  .dock-head{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #f0f0f0;flex:0 0 auto;}
+  .dock-wordmark{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.4;}
+  .dock-wordmark small{font-size:11px;font-weight:400;color:#0369a1;background:#e0f2fe;border-radius:6px;padding:2px 6px;line-height:1.4;}
+  .dock-head-actions{margin-left:auto;display:flex;align-items:center;gap:4px;}
+  .agent-toggle{width:34px;height:34px;border-radius:50%;border:1px solid #111;background:#111;color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;}
+  .agent-toggle.paused{background:#fff;color:#111;border-color:#d1d5db;}
+  .dock-exit{width:20px;height:20px;display:grid;place-items:center;color:#9ca3af;font-size:15px;line-height:1;}
+  .dock-name{padding:0 16px 10px;font-size:15px;font-weight:600;color:#111;line-height:1.4;}
+  .dock-tabs{display:flex;gap:6px;padding:8px 16px;flex:0 0 auto;}
+  .dock-tabs button{flex:1;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#6b7280;font-size:12px;padding:6px 0;font-weight:500;line-height:1.4;}
+  .dock-tabs button.on{background:#f3f4f6;border-color:#d1d5db;color:#111;font-weight:600;}
+  .dock-body{flex:1;min-height:0;padding:12px 16px 14px;overflow:hidden;}
+  .dock-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .dock-summary{font-size:12px;line-height:1.7;color:#374151;min-width:0;}
+  .dock-summary b{font-weight:600;}
+  .dock-summary .warn{color:#92400e;}
+  .dock-progress{font-size:11px;line-height:1.5;color:#9ca3af;white-space:nowrap;}
+  .dock-card{border:1px solid #e8eaed;border-radius:8px;background:#f8fafc;padding:10px 12px;margin-bottom:10px;}
+  .first-run{background:#f5f8ff;border:1px solid #dbe5ff;border-radius:8px;padding:9px 10px;margin-bottom:10px;transition:opacity .25s,transform .25s;}
+  .first-run.is-hidden{opacity:0;transform:translateY(-3px);pointer-events:none;height:0;padding:0;border:0;margin:0;overflow:hidden;}
+  .fr-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+  .fr-badge{font-size:9px;font-weight:600;color:var(--signal);background:var(--signal-soft);border:1px solid rgba(45,91,216,.16);border-radius:4px;padding:2px 5px;line-height:1.2;}
+  .fr-close{margin-left:auto;color:#9ca3af;font-size:13px;line-height:1;width:16px;height:16px;display:grid;place-items:center;}
+  .first-run p{margin:0;font-size:10.5px;line-height:1.5;color:#374151;}
+  .todo-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px;}
+  .todo-head .hx-card-title{font-size:11px;font-weight:600;color:#6b7280;}
+  .todo-count{font:10px/1 var(--mono);color:#111;font-weight:600;}
+  .todo-row{display:block;width:100%;padding:9px 0;border-bottom:1px solid #f0f0f0;text-align:left;cursor:pointer;}
+  .todo-row:last-child{border-bottom:0;padding-bottom:0;}
+  .todo-top{display:flex;align-items:flex-start;gap:8px;justify-content:space-between;}
+  .todo-title{font-size:12px;font-weight:500;color:#374151;line-height:1.5;}
+  .todo-badge{flex:0 0 auto;font-size:11px;line-height:1.4;padding:1px 0;white-space:nowrap;}
+  .todo-badge.warn{color:#92400e;}
+  .todo-badge.err{color:#991b1b;}
+  .todo-note{margin-top:2px;font-size:11px;line-height:1.55;color:#9ca3af;}
+  .todo-row:hover .todo-title{color:#111;}
+  .dock-note{font-size:11px;line-height:1.6;color:#9ca3af;margin:0 0 10px;}
+  .dock-empty-card{border:1px solid #e8eaed;border-radius:8px;background:#f8fafc;padding:9px 12px;margin-bottom:10px;}
+  .dock-empty{font-size:12px;color:#6b7280;line-height:1.65;margin-top:2px;}
+  .dock-empty-line{display:flex;align-items:center;gap:7px;padding:9px 0 0;margin-top:2px;border-top:1px solid #f0f0f0;font-size:11px;color:#9ca3af;}
+  .dock-empty-line b{font:10px/1 var(--mono);color:#111;}
+  .dock-empty-line em{margin-left:auto;font-style:normal;color:#0f7a5a;}
+  .dock-foot{flex:0 0 auto;padding:8px 16px 10px;border-top:1px solid #e5e7eb;font-size:11px;line-height:1.65;color:#9ca3af;background:#fff;}
+  .dock-paused-note{font-size:11px;line-height:1.6;color:#92400e;margin:0 0 10px;display:none;}
+  .dock-paused-note.is-on{display:block;}
+
+  /* ── source map ──────────────────────────────────────────── */
+  .source{position:relative;z-index:10;max-width:1560px;margin:18px auto 0;padding:12px 40px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;}
+  .source .s-lab{font:7px/1 var(--mono);letter-spacing:.14em;color:var(--faint);}
+  .source .s-files{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .source .s-files span{font:7.5px/1 var(--mono);color:#4b5563;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:3px;padding:4px 6px;}
+  .source .s-note{margin-left:auto;font-size:9px;color:var(--muted);text-align:right;}
+  .source .s-note b{color:var(--ink-2);font-weight:600;}
+
+  .toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,10px);opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility .22s;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:7px;background:#0b0f14;color:#eef1f4;font-size:10.5px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap;}
+  .toast.is-on{opacity:1;visibility:visible;transform:translate(-50%,0);}
+  .toast .t-ic{width:13px;height:13px;border-radius:50%;background:#4ade80;color:#0b0f14;display:grid;place-items:center;font-size:9px;font-weight:800;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+    .pv-scan,.ms-scan,.qrk{display:none!important;}
+  }
+
+  @media (max-width:1180px){
+    .intro{padding:22px 22px 18px;flex-wrap:wrap;}
+    .intro-stats{margin-left:0;}
+    .source{padding-left:22px;padding-right:22px;flex-wrap:wrap;}
+    .source .s-note{margin-left:0;text-align:left;}
+  }
+  .mobile-hint{display:none;}
+  @media (max-width:900px){
+    .topbar{gap:8px;padding:0 12px;}
+    .sys,.top-mid{display:none;}
+    .sites summary{padding:0 8px;gap:5px;}
+    .board-viewport{justify-content:flex-start;overflow-x:auto;padding:0 16px 8px;}
+    .board{transform:none!important;}
+    .intro h1{font-size:28px;}
+    .surface{min-height:0;}
+    .surface::before{height:100%;}
+    .surface::after{display:none;}
+    .mobile-hint{display:block;text-align:center;padding:2px 0 14px;font:8px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint);}
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">H</span>
+    <span class="wordmark">Htex</span>
+    <span class="sys">PLUGIN UI / GROUNDED</span>
+  </div>
+  <div class="top-mid"><span>SOURCE</span><b>popup.html + popup.js + panelKit.js</b></div>
+  <div class="top-right">
+    <details class="sites" id="sites">
+      <summary>
+        <span class="live"></span><span>真实官网入口</span>
+        <svg class="chev" width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="sites-menu">
+        <div class="sm-head">REAL LINKS · 新标签打开</div>
+        <a href="https://htexvisa.com/home" target="_blank" rel="noopener"><span class="flag">◈</span><b>Htex 官网主页</b><em>htexvisa.com</em></a>
+        <a href="https://htexvisa.com/resources/plugin" target="_blank" rel="noopener"><span class="flag">DOC</span><b>插件使用说明</b><em>/resources/plugin</em></a>
+        <a href="https://ceac.state.gov/genniv/" target="_blank" rel="noopener"><span class="flag">US</span><b>CEAC · DS-160</b><em>ceac.state.gov</em></a>
+        <a href="https://france-visas.gouv.fr/" target="_blank" rel="noopener"><span class="flag">EU</span><b>France-Visas</b><em>france-visas.gouv.fr</em></a>
+        <a href="https://www.gov.uk/standard-visitor/apply-standard-visitor-visa" target="_blank" rel="noopener"><span class="flag">UK</span><b>GOV.UK</b><em>gov.uk</em></a>
+        <a href="https://online.immi.gov.au/lusc/login" target="_blank" rel="noopener"><span class="flag">AU</span><b>ImmiAccount</b><em>immi.gov.au</em></a>
+      </div>
+    </details>
+    <button class="replay" id="replay" title="重播本页动效" aria-label="重播本页动效">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-copy">
+    <div class="eyebrow">PLUGIN UI / 03 STATES</div>
+    <h1>兑换 → 就绪 → 填写</h1>
+    <p>沿用 <b>popup.html / popup.js / panelKit.js</b> 的真实组件、尺寸、文案与状态；不新增页面，只在三个局部做增强：官网入口、兑换后的核心能力、填写中的首次色彩说明。</p>
+  </div>
+  <div class="intro-stats" aria-label="关键尺寸">
+    <div class="stat"><b>340</b><span>PX POPUP</span></div>
+    <div class="stat"><b>390</b><span>PX DOCK</span></div>
+    <div class="stat"><b>4</b><span>PORTALS</span></div>
+    <div class="stat"><b>0</b><span>NEW PAGES</span></div>
+  </div>
+</section>
+
+<div class="board-viewport" id="boardViewport">
+  <div class="board" id="board">
+    <!-- ═══════════ 01 · idle ═══════════ -->
+    <section class="col">
+      <div class="col-head">
+        <span class="col-no">01</span>
+        <div class="col-titles">
+          <span class="col-file">popup.html · #view-idle</span>
+          <h2>兑换前</h2>
+        </div>
+        <span class="state-chip">未激活</span>
+      </div>
+      <div class="dim"><i></i><span>340 PX</span><i></i></div>
+
+      <div class="surface">
+        <div class="pv-popup" id="idlePopup">
+          <div class="hd">
+            <strong class="hx-wordmark">Htex · 签证辅助填充</strong>
+            <span class="badge">v1.0.8</span>
+          </div>
+
+          <div class="hx-card">
+            <div class="code-meta"><span>ASSIST CODE / 12</span><span>本机 · 不上传</span></div>
+            <div class="hx-card-title">12 位辅助码</div>
+            <input class="code-input" id="codeInput" type="text" value="K7M2-NPQ4-RSTX" spellcheck="false" autocomplete="off" aria-label="12 位辅助码">
+            <div class="hx-small">在 Htex 订单详情页生成辅助码后粘贴到这里。中划线、空格和大小写会自动忽略。</div>
+          </div>
+
+          <button class="hx-btn hx-primary" id="redeemBtn" type="button">兑换档案</button>
+          <div class="status idle" id="idleStatus" role="status">等待输入辅助码…</div>
+
+          <div class="home-entry">
+            <span class="he-icon" aria-hidden="true">↗</span>
+            <div>
+              <b>还没有辅助码？</b>
+              <a href="https://htexvisa.com/home" target="_blank" rel="noopener">先访问 Htex 官网主页 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="quick-flow" aria-label="兑换后流程预览">
+            <div class="qf-head"><span>接下来</span><span>3 STEPS</span></div>
+            <div class="qf-steps">
+              <span class="qrk" aria-hidden="true"></span>
+              <div class="qf-step is-on"><b>01</b><span>兑换档案</span></div>
+              <div class="qf-step"><b>02</b><span>打开官网</span></div>
+              <div class="qf-step"><b>03</b><span>逐页核对</span></div>
+            </div>
+            <div class="qf-note">兑换后，弹窗会按辅助码自动给出对应门户的跳转按钮。</div>
+          </div>
+
+          <div class="pv-foot"><span class="dot"></span><span>本机档案</span><span>不代登录</span><span>不代提交</span></div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-row"><span class="tag keep">沿用</span><p>现有 12 位格式化、兑换按钮、状态行、辅助码提示。</p></div>
+        <div class="note-row"><span class="tag add">新增</span><p>官网主页入口 + 3 步预告；未兑换也能先走官网，不用先找码。</p></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 02 · ready ═══════════ -->
+    <section class="col">
+      <div class="col-head">
+        <span class="col-no">02</span>
+        <div class="col-titles">
+          <span class="col-file">popup.html · #view-ready</span>
+          <h2>兑换后</h2>
+        </div>
+        <span class="state-chip">已就绪</span>
+      </div>
+      <div class="dim"><i></i><span>340 PX</span><i></i></div>
+
+      <div class="surface">
+        <div class="pv-popup" id="readyPopup">
+          <div class="hd">
+            <strong class="hx-wordmark">Htex · 签证辅助填充</strong>
+            <span class="badge">v1.0.8</span>
+            <span class="hx-status">已就绪</span>
+          </div>
+
+          <div class="ready-top">
+            <div class="hx-name">CHEN YU</div>
+            <div class="ready-date">2026-12-01</div>
+          </div>
+          <div class="ready-meta">订单 <b>#HT-24817</b> · 指纹 <b>9F2C…</b> · mapping <b>2026.8</b></div>
+
+          <div class="hx-card steps-card">
+            <div class="steps-head">
+              <span class="hx-card-title">使用示意</span>
+              <a class="guide-link" href="https://htexvisa.com/resources/plugin" target="_blank" rel="noopener">完整说明 ↗</a>
+            </div>
+
+            <div class="hx-preview" id="preview" aria-label="使用示意动画">
+              <div class="hx-pv-scene is-on" data-pv="0">
+                <div class="mini">
+                  <div class="mini-chrome"><i></i><i></i><i></i><span>扩展弹窗</span></div>
+                  <div class="mini-body">
+                    <div class="ms-pop"><b>CHEN YU · 已就绪</b><div class="ms-cta">一键跳转 ceac.state.gov</div></div>
+                    <div class="ms-note">跳转后，请本人登录官网</div>
+                  </div>
+                </div>
+              </div>
+              <div class="hx-pv-scene" data-pv="1">
+                <div class="mini">
+                  <div class="mini-chrome"><i></i><i></i><i></i><span>ceac.state.gov</span></div>
+                  <div class="ms-login">
+                    <div class="lg-head"></div>
+                    <b>Sign in to CEAC</b>
+                    <div class="ms-field"></div>
+                    <div class="ms-field"></div>
+                    <span class="ms-badge">本人登录 · 不代填密码</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hx-pv-scene" data-pv="2">
+                <div class="mini">
+                  <div class="mini-chrome"><i></i><i></i><i></i><span>DS-160 · Personal 1</span></div>
+                  <div class="ms-form">
+                    <b>Personal Information 1</b>
+                    <div class="ms-frow"><i></i><span></span></div>
+                    <div class="ms-frow warn"><i></i><span></span></div>
+                    <div class="ms-dock"><b>本页 14 项</b><div class="bar"><i></i></div><em>已填 12 · 待 2</em></div>
+                    <div class="ms-scan"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="hx-pv-caption">
+                <span class="on">① 跳转官网</span>
+                <span>② 本人登录</span>
+                <span>③ 自动填写</span>
+              </div>
+              <div class="hx-pv-progress"><i id="previewProgress"></i></div>
+            </div>
+
+            <p class="hx-preview-tip">点下方跳转 → 本人登录 → 编排自动推进本页填写（不用点开始）。签名与付款请本人操作。</p>
+          </div>
+
+          <div class="feature-box">
+            <div class="fb-head"><span>核心能力</span><span>03</span></div>
+            <div class="feat">
+              <i class="fi" aria-hidden="true">↻</i>
+              <div><b>跨页自动跟填</b><small>进入下一页自动填写，Next 自己点</small></div>
+            </div>
+            <div class="feat">
+              <i class="fi" aria-hidden="true">◇</i>
+              <div><b>冲突不覆盖</b><small>官网已有值保留，标黄让你核对</small></div>
+            </div>
+            <div class="feat">
+              <i class="fi" aria-hidden="true">A/中</i>
+              <div><b>双语对照</b><small>英文题目旁边给中文参考</small></div>
+            </div>
+          </div>
+
+          <a class="hx-btn hx-primary ready-cta" href="https://ceac.state.gov/genniv/" target="_blank" rel="noopener">一键跳转 ceac.state.gov（美签）</a>
+          <button class="hx-textaction" type="button">清除已存档案（登出）</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-row"><span class="tag keep">沿用</span><p>已就绪态、使用示意、门户 CTA、清除档案，全部保留。</p></div>
+        <div class="note-row"><span class="tag re">重排</span><p>3 段动画改成按门户显示；补 3 条核心能力，填满首屏。</p></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 03 · fill ═══════════ -->
+    <section class="col">
+      <div class="col-head">
+        <span class="col-no">03</span>
+        <div class="col-titles">
+          <span class="col-file">panelKit.js · .htex-dock</span>
+          <h2>填写中</h2>
+        </div>
+        <span class="state-chip">自动填写 · 2 项待你</span>
+      </div>
+      <div class="dim"><i></i><span>720 PX PAGE / 390 PX DOCK</span><i></i></div>
+
+      <div class="surface">
+        <div class="pv-browser">
+          <div class="pv-chrome">
+            <div class="bdots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="burl">
+              <span class="lock" aria-hidden="true"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+              <span class="u">https://ceac.state.gov/genniv/Application/Personal</span>
+              <span class="demo">DEMO</span>
+            </div>
+          </div>
+
+          <div class="pv-page" id="govPage">
+            <div class="gov-head">
+              <b>CEAC</b><span>Consular Electronic Application Center</span>
+              <em>非官方示意</em>
+            </div>
+            <div class="gov-strip">
+              <span>APPLICATION ID <b>AA0024-88</b></span>
+              <span>STEP <b>3 / 8</b></span>
+              <span class="right">中文对照 ON</span>
+            </div>
+
+            <div class="gov-form">
+              <h3>Personal Information 1</h3>
+              <p>Fields marked * are required. 示意数据，不对应真实申请人。</p>
+
+              <div class="gfield filled" data-field="surname">
+                <label>Surnames <em class="gtag ok">已填</em></label>
+                <div class="gbox"><span>CHEN</span></div>
+              </div>
+              <div class="gfield filled" data-field="given">
+                <label>Given Names <em class="gtag ok">已填</em></label>
+                <div class="gbox"><span>YU</span></div>
+              </div>
+              <div class="gfield kept" data-field="dob">
+                <label>Date of Birth <em class="gtag warn">保留</em></label>
+                <div class="gbox"><span>01-JAN-1990</span></div>
+              </div>
+              <div class="gfield need" data-field="pob">
+                <label>Place of Birth <em class="gtag need">待补</em></label>
+                <div class="gbox"><span>待补充</span></div>
+              </div>
+              <div class="gfield filled" data-field="nat">
+                <label>Nationality <em class="gtag ok">已填</em></label>
+                <div class="gbox"><span>CHINA</span></div>
+              </div>
+            </div>
+
+            <aside class="pv-dock" aria-label="Htex 填写面板">
+              <div class="dock-head">
+                <div class="dock-wordmark">Htex <small>AI 助手</small></div>
+                <div class="dock-head-actions">
+                  <button class="agent-toggle" id="agentToggle" type="button" title="暂停" aria-label="暂停">⏸</button>
+                  <button class="dock-exit" type="button" title="结束本次填写" aria-label="结束本次填写">×</button>
+                </div>
+              </div>
+              <div class="dock-name">陈宇</div>
+              <div class="dock-tabs">
+                <button class="on" type="button">当前页面</button>
+                <button type="button">问问 AI</button>
+              </div>
+
+              <div class="dock-body">
+                <div class="dock-meta">
+                  <div class="dock-summary" id="dockSummary">正在识别本页…</div>
+                  <div class="dock-progress">跨页进度 6/14 节 (43%)</div>
+                </div>
+
+                <div class="first-run" id="firstRun">
+                  <div class="fr-head">
+                    <span class="fr-badge">首次使用</span>
+                    <button class="fr-close" id="firstRunClose" type="button" aria-label="关闭首次说明">×</button>
+                  </div>
+                  <p>绿色已填 · 黄色保留官网值 · 红色需要你补</p>
+                </div>
+
+                <p class="dock-paused-note" id="pausedNote">已停在需你处理的步骤；处理完点继续。签名/付款/提交仍由本人操作。</p>
+
+                <div class="dock-card">
+                  <div class="todo-head"><span class="hx-card-title">本页待办</span><span class="todo-count">2</span></div>
+                  <button class="todo-row" type="button" data-target="dob">
+                    <div class="todo-top"><span class="todo-title">Date of Birth</span><span class="todo-badge warn">待核对</span></div>
+                    <div class="todo-note">页上已有不同值 · 未覆盖（请人工核对）</div>
+                  </button>
+                  <button class="todo-row" type="button" data-target="pob">
+                    <div class="todo-top"><span class="todo-title">Place of Birth</span><span class="todo-badge err">待补</span></div>
+                    <div class="todo-note">档案缺数据</div>
+                  </button>
+                </div>
+
+                <div class="dock-empty-line"><span>本页空项</span><b>0</b><em>无空项 ✓</em></div>
+              </div>
+
+              <div class="dock-foot">自动填写不代替本人签名、付款或提交</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-row"><span class="tag keep">沿用</span><p>390px 白面板、当前页面 / 问问 AI、计数行、本页待办、页脚，全部按现有结构。</p></div>
+        <div class="note-row"><span class="tag add">新增</span><p>首次使用的三色图例；扫描落位后，面板停在“需要你”的 2 项上。</p></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="mobile-hint">左右滑动查看 02 / 03 · 建议桌面端查看 1:1</div>
+
+<footer class="source">
+  <div class="s-lab">SOURCE / 现有代码</div>
+  <div class="s-files"><span>popup.html</span><span>popup.js</span><span>src/panelKit.js</span><span>src/i18n.js</span></div>
+  <div class="s-note"><b>不新增页面</b> · 不改现有信息架构 · 只增强三个局部 · 外链均指向真实官网</div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="t-ic">✓</span><span id="toastText">已兑换。右侧是就绪态 →</span></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  const STILL = params.get('still') === '1' || RM;
+
+  const state = { pv: 0, pvTimer: null, fillTimers: [], toastTimer: null };
+
+  const toast = (text) => {
+    const el = $('#toast');
+    $('#toastText').textContent = text;
+    el.classList.add('is-on');
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('is-on'), 2800);
+  };
+
+  // ── popup preview ────────────────────────────────────────
+  function setPreview(i) {
+    state.pv = i % 3;
+    $$('#preview .hx-pv-scene').forEach((el) => el.classList.toggle('is-on', Number(el.dataset.pv) === state.pv));
+    $$('#preview .hx-pv-caption span').forEach((el, n) => el.classList.toggle('on', n === state.pv));
+    $('#previewProgress').style.width = ((state.pv + 1) / 3 * 100) + '%';
+  }
+  function startPreview() {
+    if (state.pvTimer) clearInterval(state.pvTimer);
+    setPreview(0);
+    if (STILL) return;
+    state.pvTimer = setInterval(() => setPreview(state.pv + 1), 3000);
+  }
+
+  // ── panel fill ───────────────────────────────────────────
+  const page = $('#govPage');
+  const summary = $('#dockSummary');
+  const agent = $('#agentToggle');
+  const pausedNote = $('#pausedNote');
+  const firstRun = $('#firstRun');
+
+  function clearFillTimers() {
+    state.fillTimers.forEach(clearTimeout);
+    state.fillTimers = [];
+  }
+  const T = (fn, ms) => { const id = setTimeout(fn, ms); state.fillTimers.push(id); return id; };
+
+  function resetFill() {
+    clearFillTimers();
+    page.classList.remove('is-scanning', 'is-filling');
+    $$('#govPage .gfield').forEach((f) => f.classList.remove('is-done', 'is-pulse'));
+    firstRun.classList.remove('is-hidden');
+    pausedNote.classList.remove('is-on');
+    agent.classList.remove('paused');
+    agent.textContent = '⏸';
+    agent.title = '暂停';
+    agent.setAttribute('aria-label', '暂停');
+    summary.innerHTML = '正在识别本页…';
+  }
+
+  function finishFill() {
+    page.classList.remove('is-scanning');
+    page.classList.add('is-filling');
+    $$('#govPage .gfield').forEach((f) => f.classList.add('is-done'));
+    summary.innerHTML = '本页 <b>14</b> 项 · 已填/已有 <b>12</b> · 待处理 <b class="warn">2</b>';
+    agent.classList.add('paused');
+    agent.textContent = '▶';
+    agent.title = '继续填写';
+    agent.setAttribute('aria-label', '继续填写');
+    pausedNote.classList.add('is-on');
+    if (STILL) page.classList.remove('is-filling');
+  }
+
+  function startFill() {
+    resetFill();
+    if (STILL) { finishFill(); return; }
+
+    T(() => { page.classList.add('is-scanning'); }, 260);
+    T(() => { page.classList.remove('is-scanning'); page.classList.add('is-filling'); }, 1700);
+    $$('#govPage .gfield').forEach((f, i) => {
+      T(() => f.classList.add('is-done'), 1800 + i * 180);
+    });
+    T(() => {
+      summary.innerHTML = '本页 <b>14</b> 项 · 已填/已有 <b>12</b> · 待处理 <b class="warn">2</b>';
+    }, 2750);
+    T(() => {
+      agent.classList.add('paused');
+      agent.textContent = '▶';
+      agent.title = '继续填写';
+      agent.setAttribute('aria-label', '继续填写');
+      pausedNote.classList.add('is-on');
+    }, 3050);
+  }
+
+  // ── interactions ─────────────────────────────────────────
+  $('#redeemBtn').addEventListener('click', () => {
+    const btn = $('#redeemBtn');
+    const status = $('#idleStatus');
+    const input = $('#codeInput');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = '正在兑换…';
+    input.classList.add('is-scanning');
+    status.className = 'status info';
+    status.textContent = '正在向 Htex 兑换档案…';
+    setTimeout(() => {
+      input.classList.remove('is-scanning');
+      btn.textContent = '已兑换 ✓';
+      status.className = 'status ok';
+      status.textContent = '已兑换。右侧是就绪态 →';
+      $('#readyPopup').animate(
+        [{ boxShadow: '0 0 0 0 rgba(45,91,216,0)' }, { boxShadow: '0 0 0 4px rgba(45,91,216,.22)' }, { boxShadow: '0 0 0 0 rgba(45,91,216,0)' }],
+        { duration: 1500, iterations: 1 }
+      );
+      toast('已兑换。右侧 #view-ready 就是就绪态');
+    }, 1300);
+  });
+
+  $('#firstRunClose').addEventListener('click', () => {
+    firstRun.classList.add('is-hidden');
+    toast('首次说明已收起；颜色含义仍可在待办里看到');
+  });
+
+  $$('.todo-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      const target = row.dataset.target;
+      const field = $(`#govPage .gfield[data-field="${target}"]`);
+      if (!field) return;
+      field.classList.remove('is-pulse');
+      void field.offsetWidth;
+      field.classList.add('is-pulse');
+      toast('已定位：' + (target === 'dob' ? 'Date of Birth' : 'Place of Birth'));
+    });
+  });
+
+  $('#agentToggle').addEventListener('click', () => {
+    const paused = agent.classList.toggle('paused');
+    agent.textContent = paused ? '▶' : '⏸';
+    agent.title = paused ? '继续填写' : '暂停';
+    agent.setAttribute('aria-label', agent.title);
+    pausedNote.classList.toggle('is-on', paused);
+    toast(paused ? '已暂停；处理完点 ▶ 继续' : '继续自动填写');
+  });
+
+  // ── replay / menu ────────────────────────────────────────
+  $('#replay').addEventListener('click', () => {
+    startPreview();
+    startFill();
+    const btn = $('#redeemBtn');
+    btn.disabled = false;
+    btn.textContent = '兑换档案';
+    const status = $('#idleStatus');
+    status.className = 'status idle';
+    status.textContent = '等待输入辅助码…';
+    toast('已重播：兑换预览 + 填写落位');
+  });
+
+  const sites = $('#sites');
+  $$('.sites-menu a').forEach((a) => a.addEventListener('click', () => setTimeout(() => sites.removeAttribute('open'), 0)));
+  document.addEventListener('click', (e) => {
+    if (sites && !sites.contains(e.target)) sites.removeAttribute('open');
+  });
+
+  // ── board fit ────────────────────────────────────────────
+  function fit() {
+    const vp = $('#boardViewport');
+    const board = $('#board');
+    if (window.innerWidth <= 900) {
+      board.style.transform = 'none';
+      vp.style.height = 'auto';
+      board.style.margin = '0';
+      return;
+    }
+    const scale = Math.min(1, (window.innerWidth - 80) / 1480);
+    board.style.transform = `scale(${scale})`;
+    vp.style.height = (Math.round(board.scrollHeight * scale) + 8) + 'px';
+    vp.style.overflow = 'visible';
+  }
+
+  // ── boot ─────────────────────────────────────────────────
+  startPreview();
+  startFill();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
+  window.__htex = { startPreview, startFill, state, STILL };
+})();
+</script>
+</body>
+</html>
