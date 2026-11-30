@@ -474,6 +474,85 @@
   .col[data-fill-portal="us"] .note-au{display:none;}
   .col[data-fill-portal="us"] .note-us{display:flex;flex-direction:column;gap:7px;}
 
+  /* ── field interaction lab ───────────────────────────────── */
+  .intro-jump{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font:8px/1 var(--mono);letter-spacing:.06em;color:var(--signal);border-bottom:1px solid rgba(45,91,216,.25);padding-bottom:2px;}
+  .intro-jump:hover{border-color:var(--signal);}
+  .field-lab{position:relative;z-index:6;max-width:1528px;margin:34px auto 0;padding:0 24px 8px;box-sizing:border-box;}
+  .fl-head{display:flex;align-items:flex-end;gap:24px;padding-top:20px;border-top:1px solid var(--line);}
+  .fl-eyebrow{font:8px/1 var(--mono);letter-spacing:.16em;color:var(--signal);}
+  .fl-head h2{margin:8px 0 0;font-size:28px;line-height:1.1;letter-spacing:-.04em;font-weight:650;color:var(--ink);}
+  .fl-head p{margin:8px 0 0;max-width:760px;font-size:11px;line-height:1.7;color:var(--muted);}
+  .fl-head p b{color:var(--ink-2);font-weight:600;}
+  .fl-note{margin-left:auto;flex:0 0 auto;text-align:right;font:7.5px/1.7 var(--mono);letter-spacing:.02em;color:var(--faint);}
+  .fl-note b{color:var(--ink-2);font-weight:500;}
+  .fl-flow{display:flex;align-items:center;gap:0;margin:14px 0 0;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.55);overflow:hidden;width:fit-content;}
+  .fl-flow span{padding:6px 10px;font:8px/1 var(--mono);letter-spacing:.02em;color:var(--muted);border-left:1px solid var(--line);}
+  .fl-flow span:first-child{border-left:0;color:var(--ink-2);}
+  .fl-flow span b{color:var(--signal);font-weight:500;}
+  .fl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:16px;}
+  .fcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px;min-height:338px;display:flex;flex-direction:column;box-shadow:0 16px 36px -32px rgba(15,23,42,.35);}
+  .fc-head{display:flex;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid #f0f2f4;margin-bottom:12px;}
+  .fc-no{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:4px;background:var(--ink);color:#fff;font:8px/1 var(--mono);}
+  .fc-head b{display:block;font-size:11.5px;line-height:1.3;font-weight:600;color:var(--ink);}
+  .fc-head small{display:block;margin-top:2px;font:7px/1 var(--mono);letter-spacing:.1em;color:var(--faint);}
+  .fc-tag{margin-left:auto;flex:0 0 auto;font:6.5px/1 var(--mono);letter-spacing:.03em;border-radius:3px;padding:3px 4px;white-space:nowrap;}
+  .fc-tag.keep{color:#4b5563;background:#e9edf1;}
+  .fc-tag.add{color:var(--signal);background:var(--signal-soft);border:1px solid rgba(45,91,216,.14);}
+  .fc-canvas{flex:1;display:flex;flex-direction:column;}
+  .ff{margin-bottom:10px;}
+  .ff label{display:flex;flex-direction:column;gap:2px;font-size:9.5px;line-height:1.35;color:#53625f;}
+  .ff .ref{font:7.5px/1.4 var(--mono);font-style:italic;color:#9ca3af;}
+  .ff-box{position:relative;height:31px;display:flex;align-items:center;padding:0 8px;border:1px solid #c9c1b0;border-radius:3px;background:#fffdf7;font-size:9.5px;color:#202b31;transition:box-shadow .2s,border-color .2s;}
+  .ff-box.filled{border-color:#12a150;box-shadow:0 0 0 3px rgba(18,161,80,.13);background:#f4fbf7;}
+  .ff-box.conflict{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.13);background:#fff8ec;}
+  .ff-box.missing{border-color:#b45309;border-style:dashed;background:#fffaf2;color:#a6554b;font-style:italic;}
+  .ff-box.is-pulse{animation:focusPulse 1.7s ease-in-out infinite;}
+  .ff-box.conflict.is-pulse{animation:warnPulse 1.1s ease-in-out 2;}
+  @keyframes focusPulse{0%,100%{box-shadow:0 0 0 3px rgba(18,161,80,.13)}50%{box-shadow:0 0 0 6px rgba(18,161,80,.22)}}
+  @keyframes warnPulse{0%,100%{box-shadow:0 0 0 3px rgba(217,119,6,.13)}50%{box-shadow:0 0 0 6px rgba(217,119,6,.22)}}
+  .ff-chip{position:absolute;right:5px;top:-8px;font:6.5px/1 var(--mono);color:#fff;background:#12a150;border-radius:3px;padding:2px 4px;}
+  .ff-chip.warn{background:#d97706;}
+  .ff-chip.guide{background:var(--signal);}
+  .ff-file{display:flex;align-items:center;gap:6px;min-height:34px;padding:6px 7px;border:1px dashed #c9c1b0;border-radius:3px;background:#fffdf7;font-size:8.5px;color:#6b7280;}
+  .ff-file b{font:7px/1 var(--mono);color:#b45309;}
+  .ff-upload{margin-top:6px;width:100%;height:26px;border:1px solid #e5e7eb;border-radius:4px;background:#fff;color:#374151;font-size:9px;display:flex;align-items:center;justify-content:center;gap:5px;}
+  .ff-upload:hover{border-color:#d1d5db;background:#f8fafc;}
+  .fc-callout{position:relative;margin-top:6px;padding:8px 9px;border:1px solid #fde68a;background:#fffbeb;border-radius:6px;color:#92400e;font-size:9.5px;line-height:1.5;}
+  .fc-callout::before{content:"";position:absolute;left:16px;top:-5px;width:8px;height:8px;background:#fffbeb;border-left:1px solid #fde68a;border-top:1px solid #fde68a;transform:rotate(45deg);}
+  .fc-callout b{display:block;font-size:9.5px;font-weight:600;color:#92400e;}
+  .fc-callout .diff{display:flex;gap:9px;margin-top:3px;font:7.5px/1.5 var(--mono);color:#8a5a14;}
+  .fc-callout .diff span{color:#9a7b45;}
+  .fc-callout .diff strong{font-weight:600;color:#6b4208;}
+  .fc-callout.need{border-color:#efc3bd;background:#fdf2f0;color:#a33f35;}
+  .fc-callout.need::before{background:#fdf2f0;border-color:#efc3bd;}
+  .fc-callout.need b{color:#a33f35;}
+  .fc-actions{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;}
+  .fc-actions button{font-size:8.5px;line-height:1.2;padding:4px 6px;border:1px solid #e5e7eb;border-radius:4px;background:#fff;color:#6b7280;white-space:nowrap;}
+  .fc-actions button.primary{background:#111;border-color:#111;color:#fff;}
+  .fc-actions button:hover{border-color:#d1d5db;color:#111;}
+  .fc-picker{margin-top:6px;border:1px solid #e5e7eb;border-radius:5px;background:#fff;box-shadow:0 8px 18px -12px rgba(15,23,42,.25);overflow:hidden;}
+  .pk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #f0f2f4;font:8px/1.3 var(--mono);color:#6b7280;}
+  .pk-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #f5f6f8;font-size:8.5px;color:#374151;}
+  .pk-row:last-child{border-bottom:0;}
+  .pk-row i{font:6.5px/1 var(--mono);font-style:normal;color:#9ca3af;border:1px solid #e5e7eb;border-radius:2px;padding:2px 3px;}
+  .pk-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pk-row em{font:7.5px/1 var(--mono);font-style:normal;color:var(--signal);}
+  .fc-gate{border:1px solid #e5e7eb;border-radius:7px;background:#f8fafc;padding:9px 10px;}
+  .fc-gate .gh{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#111;}
+  .fc-gate .gh i{width:16px;height:16px;border-radius:50%;background:#fef3c7;color:#92400e;display:grid;place-items:center;font:8px/1 var(--mono);font-style:normal;}
+  .fc-gate p{margin:5px 0 8px;font-size:9px;line-height:1.5;color:#6b7280;}
+  .fc-gate .ga{display:flex;gap:5px;}
+  .fc-gate .ga button{flex:1;height:26px;border:1px solid #e5e7eb;border-radius:4px;background:#fff;color:#6b7280;font-size:8.5px;}
+  .fc-gate .ga button.primary{background:#111;border-color:#111;color:#fff;}
+  .fc-note{margin:9px 0 0;padding-top:8px;border-top:1px solid #f0f2f4;font-size:9px;line-height:1.55;color:#6b7280;}
+  .fc-note b{color:#374151;font-weight:600;}
+  .fc-panel-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:5px 6px;border:1px solid #e5e7eb;border-radius:4px;background:#f8fafc;font-size:8.5px;color:#6b7280;cursor:pointer;}
+  .fc-panel-row .dot{width:4px;height:4px;border-radius:50%;background:#d97706;}
+  .fc-panel-row em{margin-left:auto;font:7px/1 var(--mono);font-style:normal;color:#92400e;}
+  .fc-panel-row:hover{border-color:#d1d5db;background:#f3f4f6;}
+  @media (max-width:1280px){.field-lab{padding:0 22px;}.fl-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}}
+  @media (max-width:900px){.field-lab{padding:0 16px;}.fl-head{flex-wrap:wrap;}.fl-note{margin-left:0;text-align:left;}.fl-grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));}}
+
   /* ── source map ──────────────────────────────────────────── */
   .source{position:relative;z-index:10;max-width:1560px;margin:18px auto 0;padding:12px 40px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;}
   .source .s-lab{font:7px/1 var(--mono);letter-spacing:.14em;color:var(--faint);}
@@ -549,6 +628,7 @@
     <div class="eyebrow">PLUGIN UI / 03 STATES</div>
     <h1>兑换 → 就绪 → 填写</h1>
     <p>左两屏沿用现有 <b>US 兑换 / 就绪</b>态；右侧切到 <b>AU Visitor 600</b>，按 <b>348px 面板 + 19 段申请位置</b>重画填写态。US 可在右上角开关切回。</p>
+    <a class="intro-jump" href="#field-states">↓ 字段交互与引导</a>
   </div>
   <div class="intro-stats" aria-label="关键尺寸">
     <div class="stat"><b>340</b><span>PX POPUP</span></div>
@@ -945,9 +1025,107 @@
 </div>
 <div class="mobile-hint">左右滑动查看 02 / 03 · 建议桌面端查看 1:1</div>
 
+<section class="field-lab" id="field-states">
+  <div class="fl-head">
+    <div>
+      <div class="fl-eyebrow">04 / FIELD INTERACTION</div>
+      <h2>字段怎么被填，怎么被解释</h2>
+      <p>面板回答“哪一项”，字段回答“为什么”。沿用 3px 绿/琥珀描边、双语参考行、材料库和 Gate 卡；新增的是字段旁这一句原因、来源 chip 和缺失红框。所有状态都对应现有 <b>htex-focus-soft</b>、<b>data-htex-field-hint</b>、<b>materialPicker</b> 和 <b>gateCard</b>。</p>
+    </div>
+    <div class="fl-note"><b>沿用</b> htex-focus-soft / -warn<br><b>沿用</b> data-htex-field-hint<br><b>沿用</b> materialPicker / gateCard</div>
+  </div>
+
+  <div class="fl-flow" aria-label="字段交互路径">
+    <span><b>面板</b> 待办</span><span>点击 → 定位</span><span>字段 3px 脉冲</span><span>你核对 / 手填 / 上传</span><span>完成后继续</span>
+  </div>
+
+  <div class="fl-grid">
+    <article class="fcard">
+      <div class="fc-head"><span class="fc-no">01</span><div><b>正在填 / 已填</b><small>FILLING · 档案写入</small></div><span class="fc-tag add">沿用 + 来源</span></div>
+      <div class="fc-canvas">
+        <div class="ff">
+          <label>Passport number <span class="ref">EN · Passport number</span></label>
+          <div class="ff-box filled is-pulse"><span>E12345678</span><span class="ff-chip">正在填</span></div>
+        </div>
+        <div class="ff">
+          <label>Given names <span class="ref">EN · Given names</span></label>
+          <div class="ff-box filled"><span>YU</span><span class="ff-chip">Htex 已填</span></div>
+        </div>
+      </div>
+      <p class="fc-note"><b>绿色 3px 描边 + 脉冲</b>：正在填的字段先脉冲，落值后保留描边；label 下方是可关的双语参考行。新增“Htex 已填”来源 chip。</p>
+    </article>
+
+    <article class="fcard">
+      <div class="fc-head"><span class="fc-no">02</span><div><b>冲突</b><small>CONFLICT · 不覆盖</small></div><span class="fc-tag add">+ 字段解释</span></div>
+      <div class="fc-canvas">
+        <button class="fc-panel-row" type="button" data-locate="dob"><span class="dot"></span>Date of Birth<em>待核对</em></button>
+        <div class="ff">
+          <label>Date of birth <span class="ref">EN · Date of Birth</span></label>
+          <div class="ff-box conflict" id="fieldDob"><span>01-JAN-1990</span><span class="ff-chip warn">官网原值</span></div>
+        </div>
+        <div class="fc-callout">
+          <b>官网已有值，未覆盖</b>
+          <div class="diff"><span>官网 <strong>01-JAN-1990</strong></span><span>档案 <strong>15-JAN-1995</strong></span></div>
+          <div class="fc-actions"><button class="primary" type="button" data-keep="dob">保留官网值</button><button type="button" data-app="dob">回 Htex 修改</button></div>
+        </div>
+      </div>
+      <p class="fc-note">点面板“待核对” → 字段琥珀脉冲定位；插件不覆盖冲突，只把两边值摆出来。</p>
+    </article>
+
+    <article class="fcard">
+      <div class="fc-head"><span class="fc-no">03</span><div><b>需补</b><small>MISSING · 不瞎填</small></div><span class="fc-tag add">沿用 + 红框</span></div>
+      <div class="fc-canvas">
+        <div class="ff">
+          <label>Place of Birth <span class="ref">EN · Place of Birth</span></label>
+          <div class="ff-box missing"><span>待补充</span><span class="ff-chip warn">需要你</span></div>
+        </div>
+        <div class="fc-callout need">
+          <b>档案里没有这项</b>
+          <div class="diff"><span>插件不会猜值，也不会留一个看起来填过的空</span></div>
+          <div class="fc-actions"><button class="primary" type="button" data-app="pob">回 Htex 补资料</button><button type="button" data-manual="pob">按官网题面手填</button></div>
+        </div>
+      </div>
+      <p class="fc-note">红色虚线框与面板“待补”同步；先在 App 补齐资料，重新生成辅助码后就不会再停在这里。</p>
+    </article>
+
+    <article class="fcard">
+      <div class="fc-head"><span class="fc-no">04</span><div><b>上传</b><small>UPLOAD · 本人确认</small></div><span class="fc-tag keep">沿用</span></div>
+      <div class="fc-canvas">
+        <div class="ff">
+          <label>Passport bio page <span class="ref">EN · Passport bio page</span></label>
+          <div class="ff-file"><b>PDF</b><span id="pickedFile">passport_bio.pdf</span></div>
+          <button class="ff-upload" type="button" data-picker="1">从 Htex 材料库选择</button>
+        </div>
+        <div class="fc-picker" id="materialPicker">
+          <div class="pk-head"><span>从 Htex 材料库选择</span><span>×</span></div>
+          <div class="pk-row"><i>PDF</i><span>passport_bio.pdf</span><em data-pick="passport_bio.pdf">选择</em></div>
+          <div class="pk-row"><i>JPG</i><span>bank_statement.jpg</span><em data-pick="bank_statement.jpg">选择</em></div>
+        </div>
+      </div>
+      <p class="fc-note">材料库只把文件送进官网 file input；上传与最终提交由本人确认，不绕过官网校验。</p>
+    </article>
+
+    <article class="fcard">
+      <div class="fc-head"><span class="fc-no">05</span><div><b>Gate</b><small>需要你完成</small></div><span class="fc-tag keep">沿用</span></div>
+      <div class="fc-canvas">
+        <div class="fc-gate">
+          <div class="gh"><i>!</i>需要你完成：CAPTCHA</div>
+          <p>完成后我会继续。登录、验证码、声明、付款都不会代点。</p>
+          <div class="ga"><button class="primary" type="button" data-gate="done">我已完成</button><button type="button" data-gate="cancel">取消</button></div>
+        </div>
+        <div class="fc-callout" style="margin-top:9px">
+          <b>为什么停在这里</b>
+          <div class="diff"><span>抗脆 · 合规 · 不碰账号与支付</span></div>
+        </div>
+      </div>
+      <p class="fc-note">Gate 由 <b>gateCard.js</b> 写入面板；点“我已完成”才继续，不会自动跳过。</p>
+    </article>
+  </div>
+</section>
+
 <footer class="source">
   <div class="s-lab">SOURCE / 现有代码</div>
-  <div class="s-files"><span>popup.html</span><span>popup.js</span><span>src/panelKit.js</span><span>src/navAu.js</span><span>src/harnessBridge.js</span><span>src/usHarnessBridge.js</span><span>src/i18n.js</span></div>
+  <div class="s-files"><span>popup.html</span><span>popup.js</span><span>src/panelKit.js</span><span>src/navAu.js</span><span>src/harnessBridge.js</span><span>src/usHarnessBridge.js</span><span>src/fieldBilingual.js</span><span>src/gateCard.js</span><span>src/materialPicker.js</span></div>
   <div class="s-note"><b>不新增页面</b> · 不改现有信息架构 · 只增强三个局部 · 外链均指向真实官网</div>
 </footer>
 
@@ -1177,6 +1355,51 @@
     }
   });
 
+  // ── field interaction lab ─────────────────────────────────
+  $$('[data-locate]').forEach((btn) => btn.addEventListener('click', () => {
+    const target = btn.dataset.locate;
+    const field = target === 'dob' ? $('#fieldDob') : null;
+    if (!field) return;
+    field.classList.remove('is-pulse');
+    void field.offsetWidth;
+    field.classList.add('is-pulse');
+    toast('已定位：Date of Birth · 官网原值未覆盖');
+  }));
+  $$('[data-keep]').forEach((btn) => btn.addEventListener('click', () => {
+    toast('已保留官网值；请按证件原件人工核对');
+  }));
+  $$('[data-app]').forEach((btn) => btn.addEventListener('click', () => {
+    toast('请回 Htex 订单修改档案，再生成新的辅助码');
+  }));
+  $$('[data-manual]').forEach((btn) => btn.addEventListener('click', () => {
+    toast('请在官网输入框手填；插件不会猜值');
+  }));
+  $$('[data-picker]').forEach((btn) => btn.addEventListener('click', () => {
+    const p = $('#materialPicker');
+    if (p) {
+      p.classList.remove('is-pulse');
+      void p.offsetWidth;
+      p.classList.add('is-pulse');
+    }
+    toast('从 Htex 材料库选择文件');
+  }));
+  $$('[data-pick]').forEach((el) => el.addEventListener('click', () => {
+    const name = el.dataset.pick;
+    const picked = $('#pickedFile');
+    if (picked) picked.textContent = name;
+    toast('已选择：' + name);
+  }));
+  $$('[data-gate]').forEach((btn) => btn.addEventListener('click', () => {
+    const done = btn.dataset.gate === 'done';
+    const gate = btn.closest('.fc-gate');
+    if (done && gate) {
+      btn.textContent = '已标记完成';
+      btn.disabled = true;
+      gate.style.opacity = '.72';
+    }
+    toast(done ? '已标记完成，继续填写' : '已取消本次 Gate');
+  }));
+
   // ── portal switch ───────────────────────────────────────
   const fillCol = document.querySelector('.col[data-fill-portal]');
   const fillFile = $('#fillFile');
@@ -1194,6 +1417,12 @@
   $('#replay').addEventListener('click', () => {
     startPreview();
     startFill();
+    const gateDone = $("[data-gate='done']");
+    if (gateDone) { gateDone.textContent = '我已完成'; gateDone.disabled = false; const g = gateDone.closest('.fc-gate'); if (g) g.style.opacity = ''; }
+    const picked = $('#pickedFile');
+    if (picked) picked.textContent = 'passport_bio.pdf';
+    const dob = $('#fieldDob');
+    if (dob) dob.classList.remove('is-pulse');
     const btn = $('#redeemBtn');
     btn.disabled = false;
     btn.textContent = '兑换档案';
